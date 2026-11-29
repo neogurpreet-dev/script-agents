@@ -1,0 +1,17 @@
+# secrets: never upload
+.env
+# Python leftovers
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+# other secret variants (keep the empty template)
+.env.*
+!.env.example
+# editor and OS clutter
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
