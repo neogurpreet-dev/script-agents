@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install the exact locked libraries
+        run: uv sync --locked
+      - name: Style and mistakes (ruff)
+        run: uv run ruff check .
+      - name: Type hints (mypy)
+        run: uv run mypy src tests labs scripts
+      - name: Tests (pytest)
+        run: uv run pytest -q
