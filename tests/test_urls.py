@@ -1,6 +1,6 @@
 import pytest
 
-from script_tool.urls import build_url, dissect
+from script_agents.providers.urls import build_url, dissect
 
 
 def test_dissect_full_url() -> None:

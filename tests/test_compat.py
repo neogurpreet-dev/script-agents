@@ -3,7 +3,7 @@ import json
 import httpx
 import pytest
 
-from script_tool.llm import (
+from script_agents.providers.compat import (
     Message,
     ResponseShapeError,
     build_body,

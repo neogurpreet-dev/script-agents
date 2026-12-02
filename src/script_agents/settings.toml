@@ -1,0 +1,14 @@
+# One line per agent decides which provider and model it uses.
+# Changing a line switches that agent; no code changes.
+mode = "dev"            # "dev" = fake or public data only. "live" = real customers.
+
+[maker]
+provider = "gemini"
+model = "FILL-IN-FROM-AI-STUDIO"
+
+[critic]
+provider = "gemini"
+model = "FILL-IN-FROM-AI-STUDIO"
+
+[keys]
+gemini_tier = "free"    # must read "paid" before live mode will start

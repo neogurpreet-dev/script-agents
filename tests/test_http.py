@@ -1,7 +1,7 @@
 import httpx
 import pytest
 
-from script_tool.http_client import request_with_retry, status_family
+from script_agents.providers.http import request_with_retry, status_family
 
 
 def make_client(*responses: httpx.Response | Exception) -> tuple[httpx.Client, list[httpx.Request]]:

@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [project.scripts]
-script-tool = "script_tool:main"
+script-tool = "script_agents:main"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]
@@ -26,3 +26,6 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
+
+[tool.uv.build-backend]
+module-name = "script_agents"

@@ -3,10 +3,10 @@
 import dotenv
 import httpx
 
-import script_tool
+import script_agents
 
 
 def test_imports() -> None:
     assert httpx.__version__
     assert callable(dotenv.load_dotenv)
-    assert callable(script_tool.main)
+    assert callable(script_agents.main)

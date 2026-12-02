@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from script_tool.config import MissingSecretError, get_secret, mask
+from script_agents.config import MissingSecretError, get_secret, mask
 
 
 def test_get_secret_reads_value() -> None:
@@ -11,7 +11,7 @@ def test_get_secret_reads_value() -> None:
 
 def test_get_secret_missing_explains_fix() -> None:
     with pytest.raises(MissingSecretError, match=r"code/\.env"):
-        get_secret("GROQ_API_KEY", {})
+        get_secret("GEMINI_API_KEY", {})
 
 
 def test_blank_secret_counts_as_missing() -> None:
@@ -20,7 +20,7 @@ def test_blank_secret_counts_as_missing() -> None:
 
 
 def test_mask_hides_most_of_the_key() -> None:
-    assert mask("gsk_abcdefghijkl") == "gsk_****"
+    assert mask("AIza_abcdefghij") == "AIza****"
     assert mask("short") == "****"
 
 
