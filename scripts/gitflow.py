@@ -123,7 +123,16 @@ def cmd_check() -> int:
     return 0 if all(ok for _, ok in results) else 1
 
 
-def cmd_save(message: str, yes: bool, skip_checks: bool) -> int:
+def stage_args(only: list[str] | None) -> list[str]:
+    """The git add arguments: everything, or only the chosen paths (deletions included)."""
+    if only:
+        return ["add", "-A", "--", *only]
+    return ["add", "-A"]
+
+
+def cmd_save(
+    message: str, yes: bool, skip_checks: bool, only: list[str] | None = None
+) -> int:
     ensure_repo()
     if not porcelain():
         print("Nothing to commit.")
@@ -131,7 +140,9 @@ def cmd_save(message: str, yes: bool, skip_checks: bool) -> int:
     if not skip_checks and cmd_check() != 0:
         print("\nChecks failed, so nothing was committed. Fix them, or add --skip-checks.")
         return 1
-    git("add", "-A")
+    if only:
+        git("reset", "--quiet")  # unstage leftovers so only the chosen files go in
+    git(*stage_args(only))
     staged = git("diff", "--cached", "--name-status").stdout.splitlines()
     names = [line.split("\t")[-1] for line in staged]
     secrets = [n for n in names if looks_secret(n)]
@@ -186,10 +197,12 @@ def cmd_log() -> int:
     return git_stream("log", "--oneline", "--decorate", "-10")
 
 
-def cmd_sync(message: str, yes: bool, skip_checks: bool) -> int:
+def cmd_sync(
+    message: str, yes: bool, skip_checks: bool, only: list[str] | None = None
+) -> int:
     """status, then save, then push, stopping at the first problem."""
     cmd_status(fetch=True)
-    code = cmd_save(message, yes, skip_checks)
+    code = cmd_save(message, yes, skip_checks, only)
     if code != 0:
         return code
     return cmd_push()
@@ -206,6 +219,9 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("-m", "--message", required=True, help="the commit message")
         p.add_argument("--yes", action="store_true", help="do not ask for confirmation")
         p.add_argument("--skip-checks", action="store_true", help="commit even if checks fail")
+        p.add_argument(
+            "--only", nargs="+", metavar="PATH", help="commit only these files (default: all)"
+        )
     sub.add_parser("push", help="push commits to GitHub (never forces)")
     sub.add_parser("pull", help="bring in GitHub's changes (fast-forward only)")
     sub.add_parser("log", help="show the last 10 commits")
@@ -220,14 +236,14 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "check":
             return cmd_check()
         if args.command == "save":
-            return cmd_save(args.message, args.yes, args.skip_checks)
+            return cmd_save(args.message, args.yes, args.skip_checks, args.only)
         if args.command == "push":
             return cmd_push()
         if args.command == "pull":
             return cmd_pull()
         if args.command == "log":
             return cmd_log()
-        return cmd_sync(args.message, args.yes, args.skip_checks)
+        return cmd_sync(args.message, args.yes, args.skip_checks, args.only)
     except GitFlowError as exc:
         print(f"\nStopped: {exc}", file=sys.stderr)
         return 1

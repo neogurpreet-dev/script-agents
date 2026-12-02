@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="gitflow-token" content="__GITFLOW_TOKEN__">
+<title>Gitflow</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231C1E1B'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23C8F31D'/%3E%3C/svg%3E">
+<style>
+/* Layout: glass header, a 2x4 grid of soft (neumorphic) buttons on the left, a frosted live console on the right */
+:root {
+  --bg: #161815;
+  --surface: #1E211D;
+  --glass: rgba(255, 255, 255, 0.055);
+  --glass-strong: rgba(30, 33, 29, 0.72);
+  --glass-edge: rgba(255, 255, 255, 0.11);
+  --fg: #F5F7F1;
+  --muted: #9DA296;
+  --faint: #6C7166;
+  --lime: #C8F31D;
+  --lime-ink: #C8F31D;
+  --on-lime: #161815;
+  --amber: #F3C34A;
+  --red: #FF6B5E;
+  --sh-dark: rgba(0, 0, 0, 0.55);
+  --sh-light: rgba(255, 255, 255, 0.05);
+  --inset-dark: rgba(0, 0, 0, 0.6);
+  --inset-light: rgba(255, 255, 255, 0.04);
+  --console: rgba(10, 11, 10, 0.55);
+  --blob: rgba(200, 243, 29, 0.20);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --ui: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --display: "Segoe UI Variable Display", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #E7EAE2;
+  --surface: #E7EAE2;
+  --glass: rgba(255, 255, 255, 0.42);
+  --glass-strong: rgba(240, 243, 236, 0.78);
+  --glass-edge: rgba(255, 255, 255, 0.75);
+  --fg: #1C1E1B;
+  --muted: #5B6056;
+  --faint: #8D9287;
+  --lime: #C8F31D;
+  --lime-ink: #4A6500;
+  --on-lime: #1C1E1B;
+  --amber: #9A6A00;
+  --red: #C8372B;
+  --sh-dark: rgba(140, 150, 128, 0.55);
+  --sh-light: rgba(255, 255, 255, 0.95);
+  --inset-dark: rgba(140, 150, 128, 0.5);
+  --inset-light: rgba(255, 255, 255, 0.9);
+  --console: rgba(255, 255, 255, 0.35);
+  --blob: rgba(200, 243, 29, 0.45);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--ui); font-size: 14px;
+  -webkit-font-smoothing: antialiased; overflow: hidden;
+  transition: background-color .35s var(--ease), color .35s var(--ease);
+}
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--lime-ink); outline-offset: 3px; }
+
+/* ambient light behind the glass */
+.ambient { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.ambient i { position: absolute; border-radius: 50%; filter: blur(70px); background: var(--blob); }
+.ambient i:nth-child(1) { width: 520px; height: 520px; left: -140px; top: -180px; animation: drift 22s var(--ease) infinite alternate; }
+.ambient i:nth-child(2) { width: 420px; height: 420px; right: -120px; bottom: -160px; opacity: .7; animation: drift 26s var(--ease) infinite alternate-reverse; }
+.ambient i:nth-child(3) { width: 260px; height: 260px; left: 46%; top: 38%; opacity: .35; animation: drift 30s var(--ease) infinite alternate; }
+@keyframes drift { to { transform: translate(60px, 40px) scale(1.08); } }
+
+.app { position: relative; z-index: 1; height: 100%; display: grid; grid-template-rows: auto 1fr; gap: 18px; padding: 18px 22px 22px; }
+
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  backdrop-filter: blur(26px) saturate(150%);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  box-shadow: 0 20px 50px -24px var(--sh-dark), inset 0 1px 0 var(--glass-edge);
+}
+
+/* header */
+header { border-radius: 22px; padding: 12px 14px 12px 20px; display: flex; align-items: center; gap: 14px; min-width: 0; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.logo { width: 30px; height: 30px; border-radius: 10px; background: var(--lime); display: grid; place-items: center; box-shadow: 0 6px 18px -6px var(--lime); }
+.logo span { width: 10px; height: 10px; border-radius: 50%; background: var(--on-lime); }
+.brand h1 { margin: 0; font-family: var(--display); font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+.repo { color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
+.chips { display: flex; gap: 8px; align-items: center; }
+.chip { border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; background: var(--surface); box-shadow: inset 2px 2px 5px var(--inset-dark), inset -2px -2px 5px var(--inset-light); font-variant-numeric: tabular-nums; }
+.chip.branch { background: var(--lime); color: var(--on-lime); box-shadow: 0 6px 16px -8px var(--lime); }
+.chip .k { color: var(--muted); font-weight: 500; }
+.icon-btn { width: 38px; height: 38px; border-radius: 12px; border: 0; cursor: pointer; display: grid; place-items: center; background: var(--surface);
+  box-shadow: 4px 4px 10px var(--sh-dark), -4px -4px 10px var(--sh-light); transition: box-shadow .25s var(--ease), transform .25s var(--ease); }
+.icon-btn:active { transform: scale(.96); box-shadow: inset 3px 3px 7px var(--inset-dark), inset -3px -3px 7px var(--inset-light); }
+.icon-btn svg { width: 18px; height: 18px; }
+
+main { display: grid; grid-template-columns: minmax(380px, 440px) minmax(0, 1fr); gap: 22px; min-height: 0; }
+
+/* soft buttons */
+.grid { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 16px; padding: 6px; align-content: start; overflow-y: auto; min-height: 0; }
+.act {
+  position: relative; border: 0; cursor: pointer; text-align: left; border-radius: 22px; padding: 16px 16px 15px;
+  background: var(--surface); display: grid; grid-template-rows: auto auto 1fr; gap: 8px; min-height: 128px;
+  box-shadow: 7px 7px 16px var(--sh-dark), -7px -7px 16px var(--sh-light);
+  transition: box-shadow .28s var(--ease), transform .28s var(--ease), opacity .28s var(--ease);
+}
+.act:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 10px 10px 22px var(--sh-dark), -8px -8px 18px var(--sh-light); }
+.act:active:not(:disabled), .act.pressed { transform: translateY(1px) scale(.985); box-shadow: inset 5px 5px 12px var(--inset-dark), inset -5px -5px 12px var(--inset-light); }
+.act:disabled { cursor: default; opacity: .42; }
+.act.running { opacity: 1; box-shadow: inset 5px 5px 12px var(--inset-dark), inset -5px -5px 12px var(--inset-light); }
+.act .ico { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: var(--surface); color: var(--fg);
+  box-shadow: inset 2px 2px 5px var(--inset-dark), inset -2px -2px 5px var(--inset-light); }
+.act.primary .ico { background: var(--lime); color: var(--on-lime); box-shadow: 0 6px 16px -6px var(--lime); }
+.act .ico svg { width: 18px; height: 18px; }
+.act .name { font-family: var(--display); font-weight: 650; font-size: 16px; letter-spacing: -0.01em; }
+.act .cap { color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+.spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* console */
+.console { border-radius: 24px; display: grid; grid-template-rows: auto 1fr; min-height: 0; overflow: hidden; }
+.con-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px 12px 20px; border-bottom: 1px solid var(--glass-edge); }
+.con-head .label { font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--muted); }
+.state { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); flex: 1; min-width: 0; }
+.state .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); transition: background .3s var(--ease); }
+.state.busy { color: var(--fg); }
+.state.busy .dot { background: var(--lime); box-shadow: 0 0 0 0 var(--lime); animation: pulse 1.4s var(--ease) infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(200,243,29,.6); } 100% { box-shadow: 0 0 0 10px rgba(200,243,29,0); } }
+.pill-btn { border: 0; cursor: pointer; border-radius: 999px; padding: 7px 14px; font-size: 12.5px; font-weight: 600; background: var(--surface);
+  box-shadow: 3px 3px 8px var(--sh-dark), -3px -3px 8px var(--sh-light); transition: box-shadow .25s var(--ease), transform .25s var(--ease), opacity .25s var(--ease); }
+.pill-btn:active:not(:disabled) { transform: scale(.97); box-shadow: inset 3px 3px 7px var(--inset-dark), inset -3px -3px 7px var(--inset-light); }
+.pill-btn:disabled { opacity: .35; cursor: default; }
+.pill-btn.stop { color: var(--red); }
+.out { margin: 0; padding: 14px 20px 22px; overflow: auto; font-family: var(--mono); font-size: 12.8px; line-height: 1.65; background: var(--console); min-height: 0; }
+.line { white-space: pre-wrap; word-break: break-word; animation: rise .28s var(--ease); }
+.line.cmd { color: var(--muted); margin-top: 12px; }
+.line.cmd:first-child { margin-top: 0; }
+.line.head { color: var(--lime-ink); font-weight: 700; }
+.line.ok { color: var(--lime-ink); }
+.line.bad { color: var(--red); }
+.line.warn { color: var(--amber); }
+@keyframes rise { from { opacity: 0; transform: translateY(4px); } }
+.empty { color: var(--faint); font-family: var(--ui); }
+
+/* toast */
+.toast { position: fixed; left: 50%; bottom: 28px; z-index: 30; transform: translate(-50%, 24px); opacity: 0; pointer-events: none;
+  border-radius: 999px; padding: 11px 18px 11px 14px; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 13.5px;
+  background: var(--glass-strong); transition: transform .35s var(--ease), opacity .35s var(--ease); }
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+.toast .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--lime); }
+.toast.bad .dot { background: var(--red); }
+
+/* save sheet */
+.scrim { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px; background: rgba(10, 11, 10, 0.35);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); opacity: 0; transition: opacity .3s var(--ease); }
+.scrim.show { opacity: 1; }
+.scrim[hidden] { display: none; }
+.sheet { width: min(640px, 100%); max-height: min(760px, 100%); border-radius: 28px; background: var(--glass-strong); display: grid; grid-template-rows: auto 1fr auto; overflow: hidden;
+  transform: translateY(16px) scale(.98); transition: transform .35s var(--ease); }
+.scrim.show .sheet { transform: none; }
+.sheet-head { padding: 24px 26px 10px; display: grid; gap: 4px; }
+.sheet-head h2 { margin: 0; font-family: var(--display); font-size: 22px; letter-spacing: -0.02em; }
+.sheet-head p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+.sheet-body { padding: 8px 26px 10px; overflow: auto; display: grid; gap: 14px; align-content: start; min-height: 0; }
+.sheet-foot { padding: 14px 26px 22px; display: flex; gap: 12px; align-items: center; }
+.sheet-foot .err { color: var(--red); font-size: 13px; flex: 1; }
+.lbl { font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+.lbl button { border: 0; background: none; color: var(--lime-ink); font-size: 12px; font-weight: 600; cursor: pointer; letter-spacing: 0; padding: 2px 4px; }
+input.msg { width: 100%; border: 0; border-radius: 14px; padding: 13px 16px; font: inherit; font-size: 15px; color: var(--fg); background: var(--surface);
+  box-shadow: inset 4px 4px 9px var(--inset-dark), inset -4px -4px 9px var(--inset-light); outline: none; transition: box-shadow .25s var(--ease); }
+input.msg:focus { box-shadow: inset 4px 4px 9px var(--inset-dark), inset -4px -4px 9px var(--inset-light), 0 0 0 2px var(--lime-ink); }
+.files { display: grid; gap: 8px; }
+.file { display: grid; grid-template-columns: 24px auto minmax(0, 1fr); gap: 4px 12px; align-items: center; padding: 10px 12px; border-radius: 14px; cursor: pointer;
+  background: var(--surface); box-shadow: 3px 3px 8px var(--sh-dark), -3px -3px 8px var(--sh-light); transition: box-shadow .25s var(--ease), transform .25s var(--ease); border: 0; text-align: left; }
+.file:active:not(:disabled) { transform: scale(.99); box-shadow: inset 3px 3px 7px var(--inset-dark), inset -3px -3px 7px var(--inset-light); }
+.file:disabled { cursor: not-allowed; opacity: .7; }
+.box { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; box-shadow: inset 2px 2px 5px var(--inset-dark), inset -2px -2px 5px var(--inset-light); transition: background .2s var(--ease); }
+.file[aria-checked="true"] .box { background: var(--lime); box-shadow: 0 4px 10px -4px var(--lime); }
+.box svg { width: 14px; height: 14px; opacity: 0; transform: scale(.6); transition: opacity .2s var(--ease), transform .2s var(--ease); }
+.file[aria-checked="true"] .box svg { opacity: 1; transform: none; }
+.tag { font-size: 10px; font-weight: 800; letter-spacing: .06em; border-radius: 6px; padding: 3px 7px; }
+.tag.new { background: var(--lime); color: var(--on-lime); }
+.tag.modified, .tag.renamed { background: var(--glass); color: var(--fg); border: 1px solid var(--glass-edge); }
+.tag.deleted { background: var(--amber); color: var(--on-lime); }
+.tag.secret { background: var(--red); color: var(--on-lime); }
+.path { font-family: var(--mono); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note { grid-column: 2 / -1; font-size: 12px; }
+.note.deleted { color: var(--amber); }
+.note.secret { color: var(--red); }
+.switch { display: flex; align-items: center; gap: 12px; cursor: pointer; border: 0; background: none; padding: 4px 0; text-align: left; }
+.track { width: 44px; height: 26px; border-radius: 999px; position: relative; background: var(--surface); box-shadow: inset 3px 3px 7px var(--inset-dark), inset -3px -3px 7px var(--inset-light); transition: background .25s var(--ease); flex: none; }
+.track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--fg); transition: transform .3s var(--ease); box-shadow: 0 2px 6px var(--sh-dark); }
+.switch[aria-checked="true"] .track { background: var(--lime); }
+.switch[aria-checked="true"] .track::after { transform: translateX(18px); background: var(--on-lime); }
+.banner { border-radius: 14px; padding: 12px 14px; font-weight: 600; font-size: 13.5px; background: var(--amber); color: var(--on-lime); }
+.banner.soft { background: var(--glass); color: var(--amber); border: 1px solid var(--glass-edge); font-weight: 500; }
+.list { border-radius: 16px; padding: 12px 16px; font-family: var(--mono); font-size: 12.5px; line-height: 1.8; background: var(--surface);
+  box-shadow: inset 4px 4px 9px var(--inset-dark), inset -4px -4px 9px var(--inset-light); }
+.list .deleted { color: var(--amber); }
+.list .new { color: var(--lime-ink); }
+.btn { border: 0; cursor: pointer; border-radius: 14px; padding: 11px 20px; font-weight: 650; font-size: 14px; background: var(--surface);
+  box-shadow: 4px 4px 10px var(--sh-dark), -4px -4px 10px var(--sh-light); transition: box-shadow .25s var(--ease), transform .25s var(--ease); }
+.btn:active { transform: scale(.97); box-shadow: inset 3px 3px 8px var(--inset-dark), inset -3px -3px 8px var(--inset-light); }
+.btn.go { background: var(--lime); color: var(--on-lime); box-shadow: 0 10px 22px -10px var(--lime), 4px 4px 10px var(--sh-dark); }
+.btn.go:active { box-shadow: inset 3px 3px 8px rgba(0,0,0,.25); }
+
+@media (max-width: 900px) {
+  body { overflow: auto; }
+  main { grid-template-columns: minmax(0, 1fr); }
+  .console { min-height: 420px; }
+  .repo { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<div class="app">
+  <header class="glass">
+    <div class="brand"><div class="logo"><span></span></div><h1>Gitflow</h1></div>
+    <div class="repo" id="repo">Connecting…</div>
+    <div class="chips">
+      <span class="chip branch" id="branch" title="The branch you are on">main</span>
+      <span class="chip" id="ahead" title="Commits on your PC that GitHub does not have yet"><span class="k">to push</span> <b>–</b></span>
+      <span class="chip" id="behind" title="Commits on GitHub that your PC does not have yet"><span class="k">to pull</span> <b>–</b></span>
+    </div>
+    <button class="icon-btn" id="theme" type="button" aria-label="Switch light or dark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <div class="grid" id="grid"></div>
+    <section class="console glass" aria-label="Output">
+      <div class="con-head">
+        <span class="label">OUTPUT</span>
+        <span class="state" id="state"><span class="dot"></span><span id="state-text">Ready</span></span>
+        <button class="pill-btn stop" id="stop" type="button" disabled>Stop</button>
+        <button class="pill-btn" id="clear" type="button">Clear</button>
+      </div>
+      <div class="out" id="out" role="log" aria-live="polite"><div class="empty">Output from each button appears here as it happens.</div></div>
+    </section>
+  </main>
+</div>
+
+<div class="toast glass" id="toast" role="status"><span class="dot"></span><span id="toast-text"></span></div>
+
+<div class="scrim" id="scrim" hidden>
+  <div class="sheet glass" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sheet-head"><h2 id="sheet-title">Save changes</h2><p id="sheet-sub"></p></div>
+    <div class="sheet-body" id="sheet-body"></div>
+    <div class="sheet-foot"><span class="err" id="sheet-err"></span><span id="sheet-btns" style="display:flex;gap:12px"></span></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var TOKEN = document.querySelector('meta[name="gitflow-token"]').content;
+  var ICONS = {
+    status: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/>',
+    fetch: '<path d="M7 17.5a4.5 4.5 0 1 1 1-8.9A5.5 5.5 0 0 1 18.6 10 3.8 3.8 0 0 1 17 17.5"/><path d="M12 11v8M9 16l3 3 3-3"/>',
+    check: '<circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.7 2.7L16 9.5"/>',
+    save: '<circle cx="12" cy="12" r="3.5"/><path d="M12 2.5v6M12 15.5v6"/>',
+    push: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+    pull: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+    log: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/>',
+    sync: '<path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/>'
+  };
+  var ACTIONS = [
+    ["status", "Status", "See your branch, what is waiting, and changed files."],
+    ["fetch", "Fetch", "Ask GitHub for news, then show status. Changes nothing."],
+    ["check", "Check", "Run ruff, mypy and pytest on the whole project."],
+    ["save", "Save", "Pick files, write a message, commit after you confirm."],
+    ["push", "Push", "Upload your commits to GitHub. Never forces."],
+    ["pull", "Pull", "Bring in GitHub's new commits (fast-forward only)."],
+    ["log", "Log", "Show the last 10 commits."],
+    ["sync", "Sync", "Save, then push, in one go."]
+  ];
+  var LABEL = {};
+  ACTIONS.forEach(function (a) { LABEL[a[0]] = a[1]; });
+
+  var $ = function (id) { return document.getElementById(id); };
+  var out = $("out"), grid = $("grid"), buttons = {}, busy = false, since = 0, current = null;
+
+  function svg(inner) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + inner + "</svg>";
+  }
+
+  ACTIONS.forEach(function (a) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "act" + (a[0] === "save" || a[0] === "sync" ? " primary" : "");
+    b.innerHTML = '<span class="ico">' + svg(ICONS[a[0]]) + '</span><span class="name"></span><span class="cap"></span>';
+    b.querySelector(".name").textContent = a[1];
+    b.querySelector(".cap").textContent = a[2];
+    b.addEventListener("click", function () { onAction(a[0]); });
+    grid.appendChild(b);
+    buttons[a[0]] = b;
+  });
+
+  // ---------- talking to the local server ----------
+  function api(path, body) {
+    return fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Gitflow-Token": TOKEN },
+      body: JSON.stringify(body || {})
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (data) {
+        if (!r.ok) throw new Error(data.error || ("request failed (" + r.status + ")"));
+        return data;
+      });
+    });
+  }
+
+  function refreshInfo() {
+    return api("/api/info").then(function (d) {
+      $("repo").textContent = d.repo;
+      $("branch").textContent = d.branch;
+      $("ahead").querySelector("b").textContent = d.ahead === null ? "–" : d.ahead;
+      $("behind").querySelector("b").textContent = d.behind === null ? "–" : d.behind;
+      if (!d.uv) line("Stopped: 'uv' was not found on this PC. Install uv, then reopen Gitflow.", "bad");
+    }).catch(function () {
+      $("repo").textContent = "Lost contact with Gitflow. Close this window and open it again.";
+    });
+  }
+  setInterval(refreshInfo, 5000); // also tells the server the window is still open
+
+  window.addEventListener("pagehide", function () {
+    fetch("/api/bye", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", "X-Gitflow-Token": TOKEN }, body: "{}" });
+  });
+
+  // ---------- console ----------
+  function line(text, tag) {
+    var empty = out.querySelector(".empty");
+    if (empty) empty.remove();
+    var div = document.createElement("div");
+    div.className = "line" + (tag ? " " + tag : "");
+    div.textContent = text === "" ? " " : text;
+    var stick = out.scrollHeight - out.scrollTop - out.clientHeight < 40;
+    out.appendChild(div);
+    if (stick) out.scrollTop = out.scrollHeight;
+  }
+  $("clear").addEventListener("click", function () {
+    out.innerHTML = '<div class="empty">Output from each button appears here as it happens.</div>';
+  });
+
+  var toastTimer;
+  function toast(text, ok) {
+    var t = $("toast");
+    $("toast-text").textContent = text;
+    t.classList.toggle("bad", !ok);
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3200);
+  }
+
+  function setBusy(on, action) {
+    busy = on;
+    current = on ? action : null;
+    Object.keys(buttons).forEach(function (k) {
+      var b = buttons[k], ico = b.querySelector(".ico");
+      b.disabled = on;
+      b.classList.toggle("running", on && k === action);
+      ico.innerHTML = on && k === action ? '<span class="spinner"></span>' : svg(ICONS[k]);
+    });
+    $("stop").disabled = !on;
+    $("state").classList.toggle("busy", on);
+    $("state-text").textContent = on ? "Running " + LABEL[action] + "…" : "Ready";
+  }
+
+  // ---------- running ----------
+  function run(action, extra) {
+    if (busy) return;
+    setBusy(true, action);
+    var body = Object.assign({ action: action }, extra || {});
+    api("/api/run", body).then(function () {
+      since = 0;
+      poll(action);
+    }).catch(function (e) {
+      line("Stopped: " + e.message, "bad");
+      setBusy(false);
+      toast(LABEL[action] + " could not start", false);
+    });
+  }
+
+  function poll(action) {
+    api("/api/poll", { since: since }).then(function (d) {
+      d.lines.forEach(function (l) { line(l.text, l.tag); });
+      since = d.next;
+      if (d.running) { setTimeout(function () { poll(action); }, 150); return; }
+      setBusy(false);
+      var ok = d.code === 0;
+      toast(LABEL[action] + (ok ? " finished" : " finished with problems"), ok);
+      refreshInfo();
+    }).catch(function (e) {
+      line("Stopped: lost contact with Gitflow (" + e.message + ")", "bad");
+      setBusy(false);
+    });
+  }
+
+  $("stop").addEventListener("click", function () { api("/api/stop").catch(function () {}); });
+
+  function onAction(key) {
+    if (busy) return;
+    if (key === "save" || key === "sync") { openSave(key === "sync"); return; }
+    run(key);
+  }
+
+  // ---------- save sheet ----------
+  var sheet = { push: false, changes: [], picked: {}, checks: true, message: "" };
+  var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--on-lime)"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var TAGS = { "new": "NEW", modified: "CHANGED", renamed: "RENAMED", deleted: "DELETED" };
+
+  function openSave(push) {
+    api("/api/changes").then(function (d) {
+      if (!d.changes.length) {
+        line("$ gitflow " + (push ? "sync" : "save"), "cmd");
+        line("Nothing to commit.");
+        toast("Nothing to commit", true);
+        return;
+      }
+      sheet = { push: push, changes: d.changes, picked: {}, checks: true, message: "" };
+      d.changes.forEach(function (c) { sheet.picked[c.path] = !c.secret && c.kind !== "deleted"; });
+      stepOne();
+      var s = $("scrim");
+      s.hidden = false;
+      requestAnimationFrame(function () { s.classList.add("show"); });
+      setTimeout(function () { var m = document.querySelector("input.msg"); if (m) m.focus(); }, 60);
+    }).catch(function (e) { line("Stopped: " + e.message, "bad"); });
+  }
+
+  function closeSave() {
+    var s = $("scrim");
+    s.classList.remove("show");
+    setTimeout(function () { s.hidden = true; }, 300);
+  }
+  $("scrim").addEventListener("click", function (e) { if (e.target === this) closeSave(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("scrim").hidden) closeSave(); });
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+  function footButtons(list) {
+    var box = $("sheet-btns");
+    box.innerHTML = "";
+    list.forEach(function (b) {
+      var btn = el("button", "btn" + (b[2] ? " go" : ""), b[0]);
+      btn.type = "button";
+      btn.addEventListener("click", b[1]);
+      box.appendChild(btn);
+    });
+  }
+
+  function stepOne() {
+    $("sheet-title").textContent = sheet.push ? "Sync: save and push" : "Save changes";
+    $("sheet-sub").textContent = "Write what you changed, then tick the files to include. Deleted files start unticked on purpose.";
+    $("sheet-err").textContent = "";
+    var body = $("sheet-body");
+    body.innerHTML = "";
+
+    var l1 = el("label", "lbl", "COMMIT MESSAGE");
+    l1.htmlFor = "msg";
+    var input = el("input", "msg");
+    input.id = "msg";
+    input.maxLength = 500;
+    input.placeholder = "e.g. Rewrite urls.py with tests";
+    input.value = sheet.message;
+    input.addEventListener("input", function () { sheet.message = input.value; });
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") review(); });
+    body.appendChild(l1); body.appendChild(input);
+
+    var l2 = el("div", "lbl");
+    l2.appendChild(el("span", "", "FILES"));
+    var links = el("span");
+    [["All", true], ["None", false]].forEach(function (p) {
+      var b = el("button", "", p[0]);
+      b.type = "button";
+      b.addEventListener("click", function () {
+        sheet.changes.forEach(function (c) { if (!c.secret) sheet.picked[c.path] = p[1]; });
+        drawFiles(files);
+      });
+      links.appendChild(b);
+    });
+    l2.appendChild(links);
+    body.appendChild(l2);
+    var files = el("div", "files");
+    body.appendChild(files);
+    drawFiles(files);
+
+    var sw = el("button", "switch");
+    sw.type = "button";
+    sw.setAttribute("role", "switch");
+    sw.setAttribute("aria-checked", String(sheet.checks));
+    sw.appendChild(el("span", "track"));
+    sw.appendChild(el("span", "", "Run the checks first (recommended)"));
+    sw.addEventListener("click", function () {
+      sheet.checks = !sheet.checks;
+      sw.setAttribute("aria-checked", String(sheet.checks));
+    });
+    body.appendChild(sw);
+
+    footButtons([["Cancel", closeSave, false], ["Review", review, true]]);
+  }
+
+  function drawFiles(box) {
+    box.innerHTML = "";
+    sheet.changes.forEach(function (c) {
+      var row = el("button", "file");
+      row.type = "button";
+      row.setAttribute("role", "checkbox");
+      row.setAttribute("aria-checked", String(!!sheet.picked[c.path]));
+      row.disabled = c.secret;
+      var bx = el("span", "box");
+      bx.innerHTML = CHECK_SVG;
+      row.appendChild(bx);
+      row.appendChild(el("span", "tag " + (c.secret ? "secret" : c.kind), c.secret ? "BLOCKED" : TAGS[c.kind]));
+      var p = el("span", "path", c.orig ? c.orig + " → " + c.path : c.path);
+      p.title = c.path;
+      row.appendChild(p);
+      if (c.secret) row.appendChild(el("span", "note secret", "Looks like a secret file, so it can never be committed."));
+      else if (c.kind === "deleted") row.appendChild(el("span", "note deleted", "Tick only if you really want this file removed on GitHub."));
+      row.addEventListener("click", function () {
+        sheet.picked[c.path] = !sheet.picked[c.path];
+        row.setAttribute("aria-checked", String(sheet.picked[c.path]));
+      });
+      box.appendChild(row);
+    });
+  }
+
+  function chosen() {
+    return sheet.changes.filter(function (c) { return sheet.picked[c.path] && !c.secret; });
+  }
+
+  function review() {
+    sheet.message = sheet.message.trim();
+    if (!sheet.message) { $("sheet-err").textContent = "Write a short commit message first."; return; }
+    if (!chosen().length) { $("sheet-err").textContent = "Tick at least one file."; return; }
+    stepTwo();
+  }
+
+  function stepTwo() {
+    var pick = chosen();
+    var deleted = pick.filter(function (c) { return c.kind === "deleted"; });
+    $("sheet-title").textContent = "Confirm";
+    $("sheet-sub").textContent = pick.length + " file(s) will be committed as “" + sheet.message + "”." + (sheet.push ? " Then they are pushed to GitHub." : "");
+    $("sheet-err").textContent = "";
+    var body = $("sheet-body");
+    body.innerHTML = "";
+    if (deleted.length) body.appendChild(el("div", "banner", deleted.length + " file(s) will be recorded as DELETED."));
+    if (!sheet.checks) body.appendChild(el("div", "banner soft", "Checks are switched off for this commit."));
+    var list = el("div", "list");
+    pick.forEach(function (c) {
+      var word = { "new": "NEW     ", deleted: "DELETE  ", renamed: "RENAME  " }[c.kind] || "CHANGE  ";
+      var row = el("div", c.kind === "deleted" ? "deleted" : c.kind === "new" ? "new" : "", word + c.path);
+      row.style.whiteSpace = "pre";
+      list.appendChild(row);
+    });
+    body.appendChild(list);
+    footButtons([["Back", stepOne, false], [sheet.push ? "Commit and push" : "Commit", commit, true]]);
+  }
+
+  function commit() {
+    var pick = chosen(), only = [];
+    pick.forEach(function (c) { only.push(c.path); if (c.orig) only.push(c.orig); });
+    closeSave();
+    run(sheet.push ? "sync" : "save", { message: sheet.message, only: only, skip_checks: !sheet.checks });
+  }
+
+  // ---------- theme ----------
+  var root = document.documentElement;
+  try { var saved = localStorage.getItem("gitflow-theme"); if (saved) root.dataset.theme = saved; } catch (e) {}
+  $("theme").addEventListener("click", function () {
+    root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+    try { localStorage.setItem("gitflow-theme", root.dataset.theme); } catch (e) {}
+  });
+
+  refreshInfo().then(function () { run("status"); });
+})();
+</script>
+</body>
+</html>

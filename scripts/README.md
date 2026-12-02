@@ -17,6 +17,16 @@ Safety rules built in: it stops if Git's top folder is not `code/`, refuses to c
 never force-pushes, lists every change (and flags deletions) before committing, and runs the checks first.
 A commit message is required. Add `--yes` to skip the confirmation question and `--skip-checks` to commit while checks fail.
 
+To commit only some files, add `--only path1 path2` to `save` or `sync`.
+
+## gitflow_app.py: the same workflow as a desktop app
+
+    uv run python scripts/gitflow_app.py
+
+Opens a window with a button for each command, live output, and a file picker with a
+confirm step for Save and Sync. See `build_exe.md` for how it works, why it's safe, and how to
+turn it into `Gitflow.exe`.
+
 ## CI on GitHub
 
 `.github/workflows/ci.yml` runs the same three checks on every push to `main` and on every pull request.
