@@ -6,9 +6,9 @@ Check the model name in Groq's current model list if you get a 400 or 404.
 """
 
 import httpx
+from script_agents.llm import Message, chat
 
-from script_tool.config import get_secret, load_env, mask
-from script_tool.llm import Message, chat
+from script_agents.config import get_secret, load_env, mask
 
 BASE_URL = "https://api.groq.com/openai/v1"
 MODEL = "llama-3.3-70b-versatile"  # model names change; confirm in Groq's docs

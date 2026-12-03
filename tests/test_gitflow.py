@@ -19,7 +19,7 @@ spec.loader.exec_module(gitflow)
         ("keys/server.pem", True),
         ("secret.key", True),
         (".env.example", False),
-        ("src/script_tool/config.py", False),
+        ("src/script_agents/config.py", False),
         ("README.md", False),
     ],
 )

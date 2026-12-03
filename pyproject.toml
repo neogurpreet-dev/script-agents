@@ -1,7 +1,7 @@
 [project]
-name = "script-tool"
+name = "script-agents"
 version = "0.1.0"
-description = "Add your description here"
+description = "A team of single-purpose AI agents that turns a video topic and rough draft into a shoot-ready script."
 readme = "README.md"
 authors = [
     { name = "neogurpreet-dev" }
@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [project.scripts]
-script-tool = "script_agents:main"
+script-agents = "script_agents:main"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]

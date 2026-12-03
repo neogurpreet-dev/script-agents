@@ -44,8 +44,8 @@ CATALOGUE: dict[str, tuple[str, str, str]] = {
     ),
     "NF-102": (
         "This folder is inside another repo",
-        "NeoFlow will work on the outer repo. To track this folder on its own, "
-        "initialize it as a separate repo and ignore it in the outer one.",
+        ("NeoFlow will work on the outer repo. To track this folder on its own, "
+        "initialize it as a separate repo and ignore it in the outer one."),
         "",
     ),
     "NF-110": (
@@ -60,14 +60,14 @@ CATALOGUE: dict[str, tuple[str, str, str]] = {
     ),
     "NF-130": (
         "GitHub refused your login",
-        "Add or replace the GitHub token in Settings > Profile, or sign in again "
-        "through Git Credential Manager.",
+        ("Add or replace the GitHub token in Settings > Profile, or sign in again "
+        "through Git Credential Manager."),
         "",
     ),
     "NF-131": (
         "GitHub cannot find that repo, or you have no access",
-        "Check the remote URL in Settings > Workspace, and that this profile's "
-        "GitHub account can see the repo.",
+        ("Check the remote URL in Settings > Workspace, and that this profile's "
+        "GitHub account can see the repo."),
         "",
     ),
     "NF-132": (
@@ -82,8 +82,8 @@ CATALOGUE: dict[str, tuple[str, str, str]] = {
     ),
     "NF-141": (
         "Your branch and GitHub's have both moved on",
-        "NeoFlow only pulls when it can fast-forward. Merge or rebase in a terminal, "
-        "or ask for help; nothing was changed.",
+        ("NeoFlow only pulls when it can fast-forward. Merge or rebase in a terminal, "
+        "or ask for help; nothing was changed."),
         "",
     ),
     "NF-142": (
@@ -128,8 +128,8 @@ CATALOGUE: dict[str, tuple[str, str, str]] = {
     ),
     "NF-160": (
         "A secret was found, so nothing was committed",
-        "Remove the key from the file (keep it in .env, which is ignored), "
-        "or untick the file.",
+        ("Remove the key from the file (keep it in .env, which is ignored), "
+        "or untick the file."),
         "",
     ),
     "NF-161": (
@@ -204,18 +204,18 @@ PATTERNS: list[tuple[str, str]] = [
     (r"not a git repository", "NF-101"),
     (r"index\.lock", "NF-152"),
     (r"please tell me who you are|unable to auto-detect email", "NF-120"),
-    (r"authentication failed|invalid username or (password|token)|returned error: 403|"
-     r"could not read username|terminal prompts disabled|permission denied \(publickey\)",
+    ((r"authentication failed|invalid username or (password|token)|returned error: 403|"
+     r"could not read username|terminal prompts disabled|permission denied \(publickey\)"),
      "NF-130"),
     (r"repository not found|returned error: 404", "NF-131"),
     (r"'origin' does not appear to be a git repository", "NF-142"),
     (r"does not appear to be a git repository", "NF-131"),
-    (r"could not resolve host|failed to connect|connection timed out|"
-     r"unable to access|network is unreachable", "NF-132"),
+    ((r"could not resolve host|failed to connect|connection timed out|"
+     r"unable to access|network is unreachable"), "NF-132"),
     (r"\[rejected\].*\(fetch first\)|updates were rejected because the remote", "NF-140"),
     (r"not possible to fast-forward|diverging branches|non-fast-forward", "NF-141"),
-    (r"no upstream|no configured push destination|'origin' does not appear|"
-     r"no such remote", "NF-142"),
+    ((r"no upstream|no configured push destination|'origin' does not appear|"
+     r"no such remote"), "NF-142"),
     (r"exceeds github's file size limit|gh001|large files detected", "NF-161"),
     (r"protected branch|gh006", "NF-162"),
     (r"remote rejected|pre-receive hook declined", "NF-143"),

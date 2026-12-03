@@ -1,7 +1,12 @@
-from script_agents.providers.base import ChatResult, Message, Provider, ResponseShapeError
-from script_agents.providers.fake import FakeProvider, FakeProviderExhaustedError
-
 import pytest
+
+from script_agents.providers.base import (
+    ChatResult,
+    Message,
+    Provider,
+    ResponseShapeError,
+)
+from script_agents.providers.fake import FakeProvider, FakeProviderExhaustedError
 
 
 def test_message_and_result_are_importable_from_base() -> None:

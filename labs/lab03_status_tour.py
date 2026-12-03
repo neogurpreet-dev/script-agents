@@ -5,8 +5,7 @@ Needs the practice server running.
 """
 
 import httpx
-
-from script_tool.http_client import status_family
+from script_agents.http_client import status_family
 
 BASE = "http://127.0.0.1:8765"
 

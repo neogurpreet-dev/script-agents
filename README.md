@@ -8,17 +8,15 @@ A team of single-purpose AI agents (Finder, Learner, Maker, Critic, Editor) that
 
 ---
 
-Only the program lives here. Lessons and notes go in `../lessons/` and `../notes/`.
-
-Typical layout once you start (Claude will scaffold it with you):
+Layout:
 ```
-code/
-  .env          <- your API keys. NEVER share or upload this file
-  .gitignore    <- tells Git which files to never save (already includes .env)
-  pyproject.toml
-  src/          <- the Python source code
-  tests/        <- pytest tests
-  web/          <- the custom page (HTML, CSS, JavaScript)
+src/script_agents/   <- the Python source (providers, config, settings.toml)
+tests/               <- pytest tests
+labs/                <- small practice scripts from the guides
+scripts/             <- git workflow tools (gitflow, gitflow app)
+apps/neoflow/        <- NeoFlow desktop git helper (kept for now)
+web/                 <- the custom page (HTML, CSS, JavaScript)
+.env                 <- your API keys, never uploaded (copy .env.example)
 ```
 
 ## Terms explained

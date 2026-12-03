@@ -7,8 +7,7 @@ Needs the practice server running.
 import time
 
 import httpx
-
-from script_tool.http_client import request_with_retry
+from script_agents.http_client import request_with_retry
 
 BASE = "http://127.0.0.1:8765"
 
