@@ -1,0 +1,14 @@
+version: 2
+updates:
+  # Python libraries listed in pyproject.toml and pinned in uv.lock
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+  # The actions used by .github/workflows (pinned to SHAs)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
