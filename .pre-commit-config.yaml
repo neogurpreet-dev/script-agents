@@ -1,0 +1,13 @@
+# Runs automatically before every `git commit`. If a hook fails, the commit is refused.
+# Turn it on once per computer: see "Pre-commit hooks" in README.md.
+repos:
+  # Style and mistakes. Same tool and version as CI (ruff 0.17.6 in uv.lock).
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: 9026c9127e153371d7a78dfcb0c45ae2046a3d10 # v0.17.6
+    hooks:
+      - id: ruff-check
+  # Secrets (API keys, passwords) in the files you are about to commit.
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e # v8.30.1
+    hooks:
+      - id: gitleaks
